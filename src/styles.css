@@ -586,3 +586,32 @@ h1 { font-weight: 700; }
   @keyframes stamp { from { opacity: 0; scale: 3; } }
   .winner-banner { position: relative; z-index: 9; }
 }
+
+/* Stats and history */
+.stat-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.stat-tiles div { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; }
+.stat-tiles b { display: block; color: var(--gold); font-size: 16px; }
+.stat-tiles span { font-size: 10.5px; color: var(--muted); }
+.stat-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.stat-table th { text-align: right; color: var(--muted); font-weight: 700; padding: 4px 6px; font-size: 11px; }
+.stat-table td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--line); }
+.stat-table th:first-child, .stat-table td:first-child { text-align: left; font-weight: 700; }
+.stat-h { margin: 16px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); }
+.hist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.4; }
+.hist li { display: flex; gap: 8px; padding: 6px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.03); }
+.hist-n { color: var(--muted); font-weight: 800; min-width: 30px; }
+.hist em { color: var(--muted); font-style: normal; }
+.hist em.hist-tax { color: #ff9aa4; }
+/* Tutorial */
+.tutorial { text-align: center; max-width: 420px; }
+.tutorial h2 { margin: 6px 0 8px; }
+.tut-icon { font-size: 54px; line-height: 1.1; animation: hatDrop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+.tut-body { color: #e0cfd2; line-height: 1.5; margin: 0 0 12px; font-size: 14.5px; }
+.tut-demo { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.tut-demo span { background: rgba(226, 59, 78, 0.16); border: 1px solid rgba(226, 59, 78, 0.5); border-radius: 8px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
+.tut-dots { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; }
+.tut-dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.2); min-height: 0; }
+.tut-dots button.on { background: var(--accent); }
+@media (max-width: 620px) { .stat-tiles { grid-template-columns: repeat(2, 1fr); } .tb-actions .icon-btn[aria-label="How to play"] { padding: 7px 12px; } }
+.tut-dots button { width: 28px; height: 28px; padding: 10px; background-clip: content-box; box-sizing: border-box; }
+@media (pointer: coarse) { .tut-dots button { width: 40px; height: 40px; padding: 15px; } }

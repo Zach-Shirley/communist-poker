@@ -10,6 +10,7 @@ import { Setup } from './Setup';
 import { SidePanel } from './SidePanel';
 import { setSoundEnabled, sfx } from './sound';
 import { Table, ordinal } from './Table';
+import { Tutorial } from './Tutorial';
 import { leadersOf, startStacksFromView } from '../variant/communist';
 
 export function App() {
@@ -39,6 +40,14 @@ function useSnapshot(table: LocalTable): Snapshot {
 function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => void; onRestart: (s: GameSettings) => void }) {
   const snap = useSnapshot(table);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(() => !loadJSON<boolean>('tutorial-seen', false));
+  const closeTutorial = () => { saveJSON('tutorial-seen', true); setTutorialOpen(false); };
+  useEffect(() => {
+    if (!tutorialOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeTutorial(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tutorialOpen]);
   const { view } = snap;
   useSounds(snap);
 
@@ -58,6 +67,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
           {snap.carry > 0 && <span className="carry-pill">Next pot <b>{chips(snap.carry)}</b></span>}
         </div>
         <div className="tb-actions">
+          <button className="icon-btn" aria-label="How to play" title="How to play" onClick={() => setTutorialOpen(true)}>?</button>
           <button className="icon-btn" onClick={() => setSettingsOpen(true)}>Settings</button>
           <button className="icon-btn" onClick={onQuit}>Menu</button>
         </div>
@@ -81,6 +91,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
 
       {passName && snap.passTo && <PassScreen name={passName} onReveal={() => table.reveal(snap.passTo!)} />}
       {snap.status === 'game-over' && <GameOver snap={snap} onAgain={() => onRestart(snap.settings)} onMenu={onQuit} />}
+      {tutorialOpen && <Tutorial onClose={closeTutorial} />}
       {settingsOpen && <SettingsModal prefs={snap.prefs} onChange={(p) => table.setPrefs(p)} onClose={() => setSettingsOpen(false)} />}
     </div>
   );

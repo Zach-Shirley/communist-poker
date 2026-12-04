@@ -28,7 +28,26 @@ export interface TablePlayer {
 
 export type TableStatus = 'playing' | 'hand-over' | 'game-over';
 
+/** One finished hand, kept for the History panel and session stats. */
+export interface HandRecord {
+  n: number;
+  /** Everything that was in the middle, including carried chips. */
+  pot: number;
+  carryIn: number;
+  carryOut: number;
+  /** What each winner received after any variant adjustment. */
+  paid: Record<string, number>;
+  /** Best winner's hand name, if there was a showdown. */
+  hand: string;
+  /** Log notes the variant wrote (e.g. the tax lines). */
+  notes: string[];
+  /** Players who started the hand holding the most chips. */
+  topStack: string[];
+}
+
 export interface Snapshot {
+  /** Finished hands this session, oldest first (last 200). */
+  history: HandRecord[];
   settings: GameSettings;
   prefs: Preferences;
   players: TablePlayer[];
@@ -57,6 +76,7 @@ interface SavedSession {
   carry: number;
   /** A hand in progress (everything but the variant's rules, which are code), so a reload cannot reshuffle it. */
   hand?: Omit<HandState, 'rules'> | null;
+  history?: HandRecord[];
 }
 
 export function savedSession(): SavedSession | null {
@@ -73,6 +93,7 @@ export class LocalTable {
   private buttonSeat = -1;
   private handNumber = 0;
   private carry = 0;
+  private history: HandRecord[] = [];
   private status: TableStatus = 'hand-over';
   private thinkingId: string | null = null;
   /** Hot-seat: the human currently looking at the screen. */
@@ -93,6 +114,7 @@ export class LocalTable {
       this.buttonSeat = saved.buttonSeat;
       this.handNumber = saved.handNumber;
       this.carry = saved.carry;
+      this.history = Array.isArray(saved.history) ? saved.history : [];
       if (saved.hand && saved.hand.phase !== 'complete') {
         this.hand = { ...saved.hand, rules: this.variant.rules } as HandState;
         this.status = 'playing';
@@ -192,6 +214,7 @@ export class LocalTable {
     const { viewerId, passTo } = this.viewer();
     const alive = this.players.filter((p) => !p.busted);
     this.snapshot = {
+      history: this.history,
       settings: this.settings,
       prefs: this.prefs,
       players: this.players.map((p) => ({ ...p })),
@@ -339,6 +362,19 @@ export class LocalTable {
     for (const p of s.players) this.players.find((t) => t.id === p.id)!.stack = p.stack;
     this.carry = s.carryOut;
     this.status = 'hand-over';
+    const paid: Record<string, number> = {};
+    for (const r of s.results ?? []) for (const [id, amt] of Object.entries(r.shares)) paid[id] = (paid[id] ?? 0) + amt;
+    const top = Math.max(...Object.values(s.startStacks));
+    this.history = [...this.history, {
+      n: s.handNumber,
+      pot: (s.results ?? []).reduce((a, r) => a + r.amount, 0),
+      carryIn: s.carryIn,
+      carryOut: s.carryOut,
+      paid,
+      hand: (s.results ?? []).find((r) => r.description)?.description?.split(' (')[0] ?? '',
+      notes: s.events.filter((e) => e.t === 'note').map((e) => (e.t === 'note' ? e.text : '')),
+      topStack: Object.keys(s.startStacks).filter((id) => s.startStacks[id] === top),
+    }].slice(-200);
 
     const alive = () => this.players.filter((p) => !p.busted);
     // Players who bust on the same hand: whoever started it with more chips places higher.
@@ -388,7 +424,7 @@ export class LocalTable {
       return;
     }
     const data: SavedSession = {
-      settings: this.settings, players: this.players, buttonSeat: this.buttonSeat, handNumber: this.handNumber, carry: this.carry,
+      settings: this.settings, players: this.players, buttonSeat: this.buttonSeat, handNumber: this.handNumber, carry: this.carry, history: this.history,
       hand: this.status === 'playing' && this.hand ? (({ rules: _rules, ...rest }) => rest)(this.hand) : null,
     };
     saveJSON('session', data);
