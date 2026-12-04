@@ -60,6 +60,7 @@ export function Table({ snap }: { snap: Snapshot }) {
     <div className="table-wrap">
       <div className="rail">
         <div className="felt">
+          {taxes.length > 0 && <div className="tax-flash" key={`tf-${view!.handNumber}`} />}
           <div className="felt-logo">{VARIANT.feltLabel}</div>
           <div className="board">
             {Array.from({ length: 5 }, (_, i) => {
@@ -140,7 +141,7 @@ export function Table({ snap }: { snap: Snapshot }) {
               )}
               <div className={`plate ${thinking ? 'thinking' : ''}`}>
                 <div className="plate-top">
-                  {badge && <span className="seat-badge" title={badge.title}>{badge.icon}</span>}
+                  {badge && <span className="seat-badge" key={`hat-${view!.handNumber}`} title={badge.title}>{badge.icon}</span>}
                   <span className="pname">{tp.name}</span>
                   {p && <span className="pos-badge">{p.position}</span>}
                 </div>
@@ -170,7 +171,7 @@ export function Table({ snap }: { snap: Snapshot }) {
               <ChipStack
                 amount={taxById[tp.id]}
                 className="bet tax-chips"
-                style={{ left: '72%', top: '52%', '--from-x': `${g.x}%`, '--from-y': `${g.y}%` } as CSSProperties}
+                style={{ '--from-x': `${g.x}%`, '--from-y': `${g.y}%` } as CSSProperties}
                 key={`tax-${view!.handNumber}`}
               />
             )}

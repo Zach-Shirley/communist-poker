@@ -483,14 +483,76 @@ h1 { font-weight: 700; }
 }
 
 /* Communist Poker: NEXT POT stack and the tax animation */
-.next-pot { position: absolute; left: 72%; top: 52%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; z-index: 2; animation: npBump 0.5s ease 1.3s backwards; }
+:root { --np-x: 50%; --np-y: 19%; }
+.next-pot { position: absolute; left: var(--np-x); top: var(--np-y); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; z-index: 2; animation: npBump 0.5s ease 1.3s backwards; }
 .np-label { font-size: 11px; letter-spacing: 0.12em; font-weight: 800; color: #ffd9dc; background: rgba(120, 10, 25, 0.75); border: 1px solid var(--accent); border-radius: 8px; padding: 3px 8px; }
 .np-label b { color: var(--gold); margin-left: 4px; letter-spacing: 0; }
 @keyframes npBump { 0% { transform: translateX(-50%) scale(1.25); filter: drop-shadow(0 0 14px var(--accent)); } 100% { transform: translateX(-50%) scale(1); } }
-.tax-chips { animation: taxFly 1.1s cubic-bezier(0.4, 0.1, 0.3, 1) 0.9s backwards; z-index: 6; }
+.tax-chips { left: var(--np-x); top: var(--np-y); animation: taxFly 1.1s cubic-bezier(0.4, 0.1, 0.3, 1) 0.9s backwards; z-index: 6; }
 @keyframes taxFly { from { left: var(--from-x); top: var(--from-y); opacity: 0.9; } 70% { opacity: 1; } }
 .tax-stamp { position: absolute; top: -52px; left: 50%; transform: translateX(-50%) rotate(-6deg); white-space: nowrap; z-index: 8;
   font-weight: 900; font-size: 13px; letter-spacing: 0.1em; color: #fff; background: var(--accent); border: 2px solid #fff; border-radius: 6px; padding: 3px 8px;
   animation: stamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) 0.4s backwards; }
 @keyframes stamp { from { opacity: 0; transform: translateX(-50%) rotate(-6deg) scale(3); } }
 .seat-badge { font-size: 18px; }
+
+/* Touch: no double-tap zoom, no accidental text selection while playing */
+.game button, .game .seat { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.game { -webkit-user-select: none; user-select: none; }
+@media (pointer: coarse) {
+  .btn, .icon-btn { min-height: 44px; }
+  .action-bar .btn, .ab-buttons .btn { min-height: 52px; font-size: 16px; }
+}
+
+/* Phones: a tall table, compact seats, everything inside 375px */
+@media (max-width: 620px) {
+  :root { --np-x: 20%; --np-y: 5%; }
+  .next-pot .chipstack { display: none; }
+  .wb-cards, .wb-note.carry { display: none; }
+  .topbar { padding: 8px 10px; gap: 8px; }
+  .brand { font-size: 14px; }
+  .tb-actions { gap: 6px; }
+  .icon-btn { padding: 7px 10px; font-size: 13px; }
+  .play { padding: 6px 8px 10px; gap: 8px; }
+  .table-wrap { margin: 46px 22px 30px; min-height: 390px; }
+  .rail { padding: 10px; }
+  .felt { gap: 8px; }
+  .felt-logo { display: none; }
+  .board { gap: 4px; }
+  .card.lg, .card-slot { width: 38px; height: 54px; }
+  .card.lg .c-rank { font-size: 15px; }
+  .card.lg .c-suit { top: 18px; font-size: 11px; }
+  .card.lg .c-pip { font-size: 22px; }
+  .card.md { width: 28px; height: 40px; }
+  .seat .hole { height: 40px; }
+  .seat.hero .hole { height: 58px; }
+  .plate { min-width: 70px; padding: 4px 6px; border-radius: 11px; }
+  .seat.hero .plate { min-width: 96px; }
+  .pname { font-size: 11.5px; max-width: 58px; }
+  .pos-badge { display: none; }
+  .seat.hero .pos-badge { display: inline; }
+  .pstack { font-size: 12.5px; }
+  .seat-badge { font-size: 15px; }
+  .seat-stack { display: none; }
+  .bubble { font-size: 9px; padding: 2px 6px; top: -10px; right: -6px; }
+  .win-amt { font-size: 12px; top: -22px; }
+  .hand-name { font-size: 9px; }
+  .pot { font-size: 12px; padding: 4px 10px; }
+  .pot b { font-size: 14px; }
+  .next-pot { gap: 4px; }
+  .np-label { font-size: 9px; padding: 2px 6px; }
+  .tax-stamp { font-size: 10px; top: -36px; padding: 2px 6px; }
+  .winner-banner { max-width: 92%; }
+  .wb-row, .wb-note { font-size: 11.5px; }
+  .dealer-btn { transform: scale(0.8); }
+  .side { height: 260px; }
+}
+
+/* Delight: the hat drops onto the leader each hand; the felt flashes red when the tax lands */
+.seat-badge { display: inline-block; animation: hatDrop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.3s backwards; transform-origin: 50% 100%; }
+@keyframes hatDrop { from { opacity: 0; transform: translateY(-26px) rotate(-25deg) scale(1.4); } 60% { transform: translateY(0) rotate(8deg); } }
+.tax-flash { position: absolute; inset: 0; border-radius: 50% / 50%; pointer-events: none; z-index: 5;
+  background: radial-gradient(ellipse at 50% 50%, rgba(226, 59, 78, 0.55), rgba(226, 59, 78, 0) 70%); animation: taxFlash 0.9s ease-out 0.4s backwards; }
+@keyframes taxFlash { from { opacity: 0; } 25% { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tax-flash, .seat-badge, .tax-stamp, .tax-chips { animation: none; } }
+.felt:has(.next-pot) .felt-logo { display: none; }

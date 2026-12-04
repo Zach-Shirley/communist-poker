@@ -69,5 +69,14 @@ export const sfx = {
     tone(880, 0.18, 0.12, 'sine', 0.12);
     tone(1320, 0.3, 0.1, 'sine', 0.24);
   },
+  /** Stamp thud, a cheeky minor sting, then the chips landing in the NEXT POT. */
+  tax: () => {
+    noise(0.16, 140, 0.9, 1.2);
+    tone(110, 0.25, 0.25, 'sine');
+    tone(466, 0.14, 0.09, 'square', 0.05);
+    tone(392, 0.14, 0.09, 'square', 0.17);
+    tone(311, 0.34, 0.09, 'square', 0.29);
+    setTimeout(() => { sfx.chips(); sfx.chips(); }, 1100);
+  },
   turn: () => tone(880, 0.12, 0.08, 'sine'),
 };

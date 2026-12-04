@@ -105,7 +105,8 @@ function StatusBar({ snap, onNext, onHold }: { snap: Snapshot; onNext: () => voi
   const view = snap.view;
   const name = (id: string | null) => snap.players.find((p) => p.id === id)?.name ?? '';
   let text: string;
-  if (snap.status === 'hand-over') text = 'Hand over.';
+  if (snap.status === 'game-over') text = 'Game over.';
+  else if (snap.status === 'hand-over') text = 'Hand over.';
   else if (snap.thinkingId) text = `${name(snap.thinkingId)} is thinking…`;
   else if (view?.runout) text = 'All-in. Running out the board…';
   else if (view?.toActId) text = `Waiting for ${name(view.toActId)}…`;
@@ -197,6 +198,7 @@ function useSounds(snap: Snapshot) {
         else sfx.chips();
       } else if (e.t === 'award' && e.id === snap.viewerId) sfx.win();
       else if (e.t === 'reveal') sfx.turn();
+      else if (e.t === 'note' && /\(chip leader\) taxed/.test(e.text)) setTimeout(sfx.tax, 350);
     }
     if (v.legal && !pv.legal) sfx.turn();
   }, [snap]);

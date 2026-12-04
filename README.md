@@ -6,6 +6,18 @@ No-Limit Texas Hold'em with one rule change: **the chip leader is taxed.** Whene
 
 **Status:** Playable and tested (December 2026). Installs as an app and plays offline. Desktop browser is the target; phones work but aren't polished.
 
+![The table: Dex wears the top hat, 59 chips sit in the NEXT POT](docs/table.png)
+
+![The tax landing: stamp, flying chips, NEXT POT](docs/tax.gif)
+
+## How to play
+
+1. Pick 2 to 6 seats (you plus bots, or friends passing one screen) and hit Deal me in.
+2. Play No-Limit Hold'em as usual: fold, check/call, raise (keys F, C, R; on a phone just tap).
+3. Look for the 🎩. Whoever has the most chips wears it, and if they win a hand 20% of their winnings goes to the NEXT POT.
+4. The NEXT POT is extra money in the middle of the next hand. Win that hand and it's yours.
+5. The last player holding chips wins. Short stacks: the NEXT POT is your comeback. Leader: win big pots, but expect to be taxed.
+
 ## The rule
 
 - The player with the most chips at the **start of a hand** wears the hat for that hand. Tied for most chips? Everyone tied wears one.
@@ -18,7 +30,11 @@ When the tax lands, a stamp slams down on the leader, the taxed chips fly to the
 
 ## Features
 
-Everything from the shared Foundry poker starter: full No-Limit Hold'em (blinds, side pots, uncalled-bet refunds, split pots), 2 to 6 seats, bots at three levels with six play styles, hot-seat pass screens, optional rising blinds, winning-hand highlights, hand log and Rules tab, installable offline PWA, keyboard controls (F fold, C/Space check/call, R/Enter raise, A all-in, N next hand).
+- **Phone friendly:** a tall table, compact seats and big touch buttons that fit a 375px screen.
+- **Sound and juice:** a stamp thud and a sour little sting when the tax lands, the hat dropping onto the new leader, a red flash across the felt (all respect your sound setting and reduced-motion).
+- **Bots that know about the tax:** the hat needs better hands because it only keeps 80% of a pot; short stacks and the NEXT POT make bots looser; stronger postflop reads, varied bet sizes, slow-plays and a few random defends so they are harder to bluff or read.
+
+Everything else is from the shared Foundry poker starter: full No-Limit Hold'em (blinds, side pots, uncalled-bet refunds, split pots), 2 to 6 seats, bots at three levels with six play styles, hot-seat pass screens, optional rising blinds, winning-hand highlights, hand log and Rules tab, installable offline PWA, keyboard controls (F fold, C/Space check/call, R/Enter raise, A all-in, N next hand).
 
 ## Run it locally
 
@@ -33,14 +49,18 @@ Stack: TypeScript, React, Vite, Vitest. No server, no accounts, play chips only.
 
 ## Verification
 
-- **106 automated tests** (`npm test`): the 89 starter tests plus `tests/communist.test.ts`: tax math and flooring, tied leaders, leader wins whole / loses / folds-to-leader, split pots (including an odd chip), a side pot only, carry rolling across several hands (including carried chips being taxed), chip conservation, the hat badge and the log line the animation reads.
-- **Browser play-test:** a Sonnet agent drove the live site in headless Chromium (2026-12-03): 141 hands over 12 games (2 to 6 seats), table total checked after every hand (always conserved); 59 taxed hands, every one exactly floor(20%) of the hat's gross win, including 22 where the carried NEXT POT was itself taxed; tied hats, a taxed split pot, the carry paid to the next winner, the hat moving, and the stamp, flying chips and log line on every tax. It found the NEXT POT stack covering the board and logo (fixed by moving it beside the pot); a stale status line behind the game-over screen and no resume during hand 1 are known and minor.
+- **108 automated tests** (`npm test`): the 89 starter tests plus `tests/communist.test.ts`: tax math and flooring, tied leaders, leader wins whole / loses / folds-to-leader, split pots (including an odd chip), a side pot only, carry rolling across several hands (including carried chips being taxed), chip conservation, the hat badge and the log line the animation reads; and `tests/communist-bots.test.ts` (the tax-aware bot calls less than a plain one, and the variant bot only plays legal moves with chips conserved).
+- **Bot strength:** in a 30-game, 4-seat simulation (2 new-logic bots vs 2 old ones, same style and level) the new bots finished about 97 chips per game ahead. That sample is small and noisy, so treat it as "not worse and probably better".
+- **Phone check:** layout checked at 375 to 390px in headless Chromium with touch emulation; not tried on a real phone.
+- **Browser play-test:** a Sonnet agent drove the live site in headless Chromium (2026-12-03): 141 hands over 12 games (2 to 6 seats), table total checked after every hand (always conserved); 59 taxed hands, every one exactly floor(20%) of the hat's gross win, including 22 where the carried NEXT POT was itself taxed; tied hats, a taxed split pot, the carry paid to the next winner, the hat moving, and the stamp, flying chips and log line on every tax. It found the NEXT POT stack covering the board and logo (fixed by moving it beside the pot); the stale status line behind the game-over screen was fixed in the polish pass; no resume during hand 1 and the unexplained final carry remain.
 - **Not tested:** real phones and tablets, iOS install, screen readers, real people playing hot-seat.
 
 ## Known limitations
 
 - No online multiplayer. Hot-seat only.
-- Bots are the stock Hold'em bots. They don't yet play tighter as the leader or looser as a short stack.
+- Bots are heuristic (equity against random hands, discounted for betting), not solver-based.
+- When the game ends with a NEXT POT pending, the winner just receives it with no explanation on the results screen.
+- A reload during the very first hand has nothing to resume.
 - The leader is set at hand start, so a player who takes the lead mid-hand isn't taxed until the next one.
 - Desktop first: the layout is cramped on a phone.
 

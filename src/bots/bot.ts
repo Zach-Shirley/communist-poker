@@ -43,6 +43,13 @@ export interface BotContext {
   rand?: () => number;
   /** The variant's rules, so equity uses its deck and ranking. Default: plain Hold'em. */
   rules?: Rules;
+  /**
+   * Fraction of a won pot this player actually keeps (default 1). A variant that taxes
+   * winners sets it below 1, so the bot needs better odds to commit chips.
+   */
+  winShare?: number;
+  /** Extra looseness (+) or tightness (-) the variant wants from this seat, in Chen-score points. */
+  looseness?: number;
 }
 
 export interface ChoiceContext extends BotContext {
@@ -58,7 +65,7 @@ export function chooseDefault({ decision }: ChoiceContext): string {
 }
 
 /** Choose a legal action for the bot whose turn it is, from its own view only. */
-export function decide({ view, personality: P, difficulty, rand = Math.random, rules = STANDARD_RULES }: BotContext): PlayerAction {
+export function decide({ view, personality: P, difficulty, rand = Math.random, rules = STANDARD_RULES, winShare = 1, looseness = 0 }: BotContext): PlayerAction {
   const la = view.legal;
   if (!la) throw new Error('Bot asked to act out of turn');
   const me = view.players.find((p) => p.id === view.viewerId)!;
@@ -94,7 +101,7 @@ export function decide({ view, personality: P, difficulty, rand = Math.random, r
     const score = chenScore(hole[0], hole[1]) + (rand() - 0.5) * 2 * (difficulty === 'easy' ? 1.5 : 0.7);
     const facingRaise = view.currentBet > bb;
     const effBB = (me.stack + me.committed) / bb;
-    const openNeed = (OPEN_THRESHOLD[me.position] ?? 8) + P.tightness;
+    const openNeed = (OPEN_THRESHOLD[me.position] ?? 8) + P.tightness - looseness + (1 - winShare) * 8;
     if (!facingRaise) {
       // Unopened or limped pot.
       if (score >= openNeed) {
@@ -110,8 +117,9 @@ export function decide({ view, personality: P, difficulty, rand = Math.random, r
     }
     // Facing a raise.
     const raiseBB = view.currentBet / bb;
-    const threeBetNeed = 11.5 + P.tightness * 0.7 - P.aggression;
-    const callNeed = 7.5 + P.tightness + Math.min(4, raiseBB / 4) - P.stickiness * 2;
+    const taxPenalty = (1 - winShare) * 8;
+    const threeBetNeed = 11.5 + P.tightness * 0.7 - P.aggression + taxPenalty;
+    const callNeed = 7.5 + P.tightness + Math.min(4, raiseBB / 4) - P.stickiness * 2 - looseness + taxPenalty;
     if (score >= threeBetNeed) {
       if (score >= 16 || effBB <= 20) return raiseTo(la.maxRaiseTo);
       return raiseTo(view.currentBet * (2.8 + rand() * 0.6));
@@ -121,22 +129,35 @@ export function decide({ view, personality: P, difficulty, rand = Math.random, r
     return la.canCheck ? { type: 'check' } : { type: 'fold' };
   }
 
-  // Postflop: equity versus random hands, discounted when facing heavy betting.
+  // Postflop: equity versus random hands, discounted by how strongly the opponents are representing.
   const eq = estimateEquity(hole, view.board, opponents, ITERATIONS[difficulty], rand, rules).equity;
   const betFrac = pot > 0 ? toCall / pot : 0;
-  const readDiscount = difficulty === 'easy' ? 0 : Math.min(0.25, betFrac * (difficulty === 'hard' ? 0.25 : 0.15));
-  const adj = eq - readDiscount;
-  const strong = 0.55 + 0.1 * (opponents - 1) * 0.5;
+  // Later streets and bigger bets mean a stronger range than "random hand"; hard bots respect that most.
+  const streetWeight = view.street === 'flop' ? 0.8 : view.street === 'turn' ? 1 : 1.25;
+  const readK = difficulty === 'easy' ? 0 : difficulty === 'hard' ? 0.4 : 0.22;
+  const readDiscount = Math.min(0.3, betFrac * readK * streetWeight);
+  // Net equity after the variant's cut of the pot we win.
+  const adj = (eq - readDiscount) * winShare;
+  const strong = (0.55 + 0.05 * (opponents - 1)) * winShare;
 
   if (toCall === 0) {
-    if (adj > strong && rand() < 0.45 + P.aggression * 0.55) return raiseTo(pot * (0.5 + rand() * 0.3));
+    // Mix in slow-plays with monsters so a check is not a tell.
+    const slow = difficulty !== 'easy' && adj > 0.8 * winShare && view.street !== 'river' && rand() < 0.25;
+    if (!slow && adj > strong && rand() < 0.45 + P.aggression * 0.55) {
+      // Vary the size: small bets with thin value and draws, big with strong hands.
+      return raiseTo(pot * (adj > strong + 0.2 ? 0.65 + rand() * 0.35 : 0.33 + rand() * 0.3));
+    }
+    // Semi-bluff or bluff in position against few opponents; never into a crowd.
     if (adj < 0.35 && opponents <= 2 && rand() < P.bluff) return raiseTo(pot * (0.4 + rand() * 0.3));
     return { type: 'check' };
   }
   const potOdds = toCall / (pot + toCall);
-  if (adj > strong + 0.15 && rand() < P.aggression) return raiseTo(view.currentBet * 2.5 + pot * 0.3);
-  const margin = 0.04 - P.stickiness * 0.08;
+  const facingAllIn = toCall >= me.stack;
+  if (adj > strong + 0.15 && rand() < P.aggression && !facingAllIn) return raiseTo(view.currentBet * 2.5 + pot * 0.3);
+  const margin = 0.04 - P.stickiness * 0.08 + (facingAllIn ? 0.03 : 0);
   if (adj > potOdds + margin) return call();
+  // Don't be a pure folder to pressure: defend a sliver of near-miss hands at random (harder to bluff).
+  if (difficulty !== 'easy' && betFrac < 1 && adj > potOdds - 0.06 && rand() < 0.2) return call();
   return { type: 'fold' };
 }
 

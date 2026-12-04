@@ -79,6 +79,26 @@ export const communistPoker: Variant = {
   ],
   feltLabel: 'COMMUNIST POKER',
   seats: { min: 2, max: 6 },
+  bots: {
+    // The hat keeps only 80% of what it wins, so it needs better hands; short stacks chase the NEXT POT.
+    decide(ctx, fallback) {
+      const starts = startStacksFromView(ctx.view);
+      const leaders = leadersOf(starts);
+      const me = ctx.view.viewerId;
+      if (!me) return fallback(ctx);
+      const isLeader = leaders.has(me) && ctx.view.players.length > 1 && leaders.size < ctx.view.players.length;
+      const myStart = starts[me] ?? 0;
+      const top = Math.max(...Object.values(starts));
+      const shortStack = myStart < top * 0.6;
+      const carry = ctx.view.carryIn;
+      const bonus = carry > 0 ? Math.min(2, carry / (ctx.view.config.bigBlind * 8)) : 0;
+      return fallback({
+        ...ctx,
+        winShare: isLeader ? 1 - TAX_RATE : 1,
+        looseness: (shortStack ? 1 : 0) + (isLeader ? 0 : bonus),
+      });
+    },
+  },
   ui: {
     seatBadge(view, playerId) {
       const starts = startStacksFromView(view);
