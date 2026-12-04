@@ -10,6 +10,7 @@ import { Setup } from './Setup';
 import { SidePanel } from './SidePanel';
 import { setSoundEnabled, sfx } from './sound';
 import { Table, ordinal } from './Table';
+import { leadersOf, startStacksFromView } from '../variant/communist';
 
 export function App() {
   const [table, setTable] = useState<LocalTable | null>(null);
@@ -181,6 +182,7 @@ function SettingsModal({ prefs, onChange, onClose }: { prefs: Preferences; onCha
 /** Synthesized sound effects driven by snapshot changes. */
 function useSounds(snap: Snapshot) {
   const prev = useRef<Snapshot | null>(null);
+  const hats = useRef('');
   useEffect(() => {
     setSoundEnabled(snap.prefs.sound);
     const p = prev.current;
@@ -188,13 +190,20 @@ function useSounds(snap: Snapshot) {
     const v = snap.view;
     if (!p || !v) return;
     const pv = p.view;
-    if (!pv || pv.handNumber !== v.handNumber) { sfx.card(); return; }
+    if (!pv || pv.handNumber !== v.handNumber) {
+      sfx.card();
+      const now = [...leadersOf(startStacksFromView(v))].sort().join(',');
+      if (hats.current && now !== hats.current) setTimeout(sfx.hat, 600);
+      hats.current = now;
+      return;
+    }
     const added = v.events.slice(pv.events.length);
     for (const e of added) {
       if (e.t === 'street') sfx.card();
       else if (e.t === 'action') {
         if (e.type === 'fold') sfx.fold();
         else if (e.type === 'check') sfx.check();
+        else if (e.allIn) sfx.allin();
         else sfx.chips();
       } else if (e.t === 'award' && e.id === snap.viewerId) sfx.win();
       else if (e.t === 'reveal') sfx.turn();

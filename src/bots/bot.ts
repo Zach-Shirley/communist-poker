@@ -4,7 +4,7 @@ import type { DecisionView, TableView } from '../engine/view';
 import { STANDARD_RULES, type Rules } from '../engine/rules';
 import { chenScore, estimateEquity } from './equity';
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
+export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
 export interface Personality {
   /** Short label shown at the table, e.g. "Tight-aggressive". */
@@ -28,9 +28,9 @@ export const PERSONALITIES: Personality[] = [
   { style: 'Maniac', tightness: -4, aggression: 0.9, bluff: 0.4, stickiness: 0.5 },
 ];
 
-const ITERATIONS: Record<Difficulty, number> = { easy: 120, medium: 350, hard: 700 };
+const ITERATIONS: Record<Difficulty, number> = { easy: 120, medium: 350, hard: 700, expert: 1200 };
 /** Random decision noise: easy bots misplay more often. */
-const NOISE: Record<Difficulty, number> = { easy: 0.12, medium: 0.05, hard: 0.02 };
+const NOISE: Record<Difficulty, number> = { easy: 0.12, medium: 0.05, hard: 0.02, expert: 0.005 };
 
 const OPEN_THRESHOLD: Record<string, number> = {
   UTG: 9, 'UTG+1': 9, MP: 8, LJ: 8, HJ: 7.5, CO: 7, BTN: 6, SB: 7, BB: 7, 'BTN/SB': 6,
@@ -134,7 +134,7 @@ export function decide({ view, personality: P, difficulty, rand = Math.random, r
   const betFrac = pot > 0 ? toCall / pot : 0;
   // Later streets and bigger bets mean a stronger range than "random hand"; hard bots respect that most.
   const streetWeight = view.street === 'flop' ? 0.8 : view.street === 'turn' ? 1 : 1.25;
-  const readK = difficulty === 'easy' ? 0 : difficulty === 'hard' ? 0.4 : 0.22;
+  const readK = difficulty === 'easy' ? 0 : difficulty === 'expert' ? 0.5 : difficulty === 'hard' ? 0.4 : 0.22;
   const readDiscount = Math.min(0.3, betFrac * readK * streetWeight);
   // Net equity after the variant's cut of the pot we win.
   const adj = (eq - readDiscount) * winShare;

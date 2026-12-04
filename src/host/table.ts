@@ -55,6 +55,8 @@ interface SavedSession {
   buttonSeat: number;
   handNumber: number;
   carry: number;
+  /** A hand in progress (everything but the variant's rules, which are code), so a reload cannot reshuffle it. */
+  hand?: Omit<HandState, 'rules'> | null;
 }
 
 export function savedSession(): SavedSession | null {
@@ -91,10 +93,15 @@ export class LocalTable {
       this.buttonSeat = saved.buttonSeat;
       this.handNumber = saved.handNumber;
       this.carry = saved.carry;
+      if (saved.hand && saved.hand.phase !== 'complete') {
+        this.hand = { ...saved.hand, rules: this.variant.rules } as HandState;
+        this.status = 'playing';
+      }
     } else {
       this.seatPlayers();
     }
     this.publish();
+    if (this.hand && this.status === 'playing') this.schedule(this.delay(650));
   }
 
   private seatPlayers() {
@@ -200,6 +207,7 @@ export class LocalTable {
       autoDealAt: this.autoDealAt,
       winnerId: this.status === 'game-over' && alive.length === 1 ? alive[0].id : null,
     };
+    if (this.status === 'playing') this.saveSession();
     for (const fn of this.listeners) fn(this.snapshot);
   }
 
@@ -381,6 +389,7 @@ export class LocalTable {
     }
     const data: SavedSession = {
       settings: this.settings, players: this.players, buttonSeat: this.buttonSeat, handNumber: this.handNumber, carry: this.carry,
+      hand: this.status === 'playing' && this.hand ? (({ rules: _rules, ...rest }) => rest)(this.hand) : null,
     };
     saveJSON('session', data);
   }

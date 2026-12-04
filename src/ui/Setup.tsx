@@ -9,6 +9,7 @@ const LEVELS: { id: Difficulty; label: string }[] = [
   { id: 'easy', label: 'Easy' },
   { id: 'medium', label: 'Medium' },
   { id: 'hard', label: 'Hard' },
+  { id: 'expert', label: 'Expert' },
 ];
 
 export function Setup({ initial, onStart, onResume }: {
@@ -50,7 +51,7 @@ export function Setup({ initial, onStart, onResume }: {
 
         <div className="mode-pick">
           <button className={`mode ${humans === 1 ? 'on' : ''}`} onClick={() => preset('bots')}>
-            <b>Vs bots</b><span>You against up to five bots at three skill levels.</span>
+            <b>Vs bots</b><span>You against up to five bots at four skill levels.</span>
           </button>
           <button className={`mode ${humans > 1 ? 'on' : ''}`} onClick={() => preset('hotseat')}>
             <b>Hot-seat</b><span>Friends share one screen. Cards hide between turns.</span>

@@ -92,3 +92,27 @@ describe('LocalTable host', () => {
     t.destroy();
   });
 });
+
+describe('resume', () => {
+  it('a reload mid-hand brings back the very same hand (same cards, board and pot), not a fresh deal', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+    vi.useFakeTimers();
+    const t = new LocalTable(settings(['human', 'bot', 'bot']), { prefs: PREFS });
+    t.nextHand();
+    for (let guard = 0; guard < 100 && !t.getSnapshot().view?.legal; guard++) vi.advanceTimersByTime(50);
+    t.act({ type: 'call' });
+    for (let guard = 0; guard < 100 && !t.getSnapshot().view?.legal; guard++) vi.advanceTimersByTime(50);
+    const before = t.getSnapshot().view!;
+    t.destroy();
+    const r = new LocalTable(settings(['human', 'bot', 'bot']), { prefs: PREFS, resume: true });
+    const after = r.getSnapshot().view!;
+    expect(after.handNumber).toBe(before.handNumber);
+    expect(after.players.find((p) => p.id === after.viewerId)!.hole).toEqual(before.players.find((p) => p.id === before.viewerId)!.hole);
+    expect(after.board).toEqual(before.board);
+    expect(after.pot).toBe(before.pot);
+    r.destroy();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});

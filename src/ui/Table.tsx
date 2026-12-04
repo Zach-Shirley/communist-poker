@@ -120,6 +120,7 @@ export function Table({ snap }: { snap: Snapshot }) {
               className={`seat ${isViewer ? 'hero' : ''} ${p?.folded ? 'folded' : ''} ${toAct || (deciding && !locked) ? 'to-act' : ''} ${won ? 'won' : ''} ${tp.busted ? 'busted' : ''} ${!p && !tp.busted && view ? 'sitting-out' : ''}`}
               style={{ left: `${g.x}%`, top: `${g.y}%` }}
               data-seat={tp.id}
+              data-edge={g.x < 30 ? 'left' : g.x > 70 ? 'right' : 'mid'}
             >
               <div className="hole">
                 {p && !(p.folded && !isViewer) && p.hole.map((c, j) => (

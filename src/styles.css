@@ -556,3 +556,33 @@ h1 { font-weight: 700; }
 @keyframes taxFlash { from { opacity: 0; } 25% { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tax-flash, .seat-badge, .tax-stamp, .tax-chips { animation: none; } }
 .felt:has(.next-pot) .felt-logo { display: none; }
+@media (max-width: 620px) { .seg button { padding: 6px 8px; font-size: 12.5px; } }
+
+/* Phone polish round 2: compact action bar, bigger tap targets, stamp kept on screen, banner above flying chips */
+@media (max-width: 620px), (pointer: coarse) {
+  .chip-btn, .amt { min-height: 40px; }
+  .seg button { min-height: 40px; }
+  .toggle { min-height: 44px; align-items: center; }
+}
+@media (max-width: 620px) {
+  .action-bar { padding: 8px 10px; gap: 6px; }
+  .ab-info { font-size: 12px; }
+  .ab-buttons { flex-wrap: nowrap; gap: 6px; }
+  .ab-buttons .btn { padding-left: 6px; padding-right: 6px; font-size: 14.5px; white-space: nowrap; }
+  .ab-buttons kbd, .btn kbd { display: none; }
+  .btn-wrap { flex: 1; }
+  .btn-wrap .btn { width: 100%; }
+  .ab-sizing { gap: 6px 8px; grid-template-columns: 1fr 84px; }
+  .presets { gap: 4px; }
+  .minmax { display: none; }
+  .card.lg, .card-slot { width: 34px; height: 48px; }
+  .card.lg .c-rank { font-size: 13px; }
+  .card.lg .c-suit { top: 16px; font-size: 10px; }
+  .card.lg .c-pip { font-size: 19px; }
+  .board { gap: 3px; }
+  .plate { min-width: 64px; }
+  .seat[data-edge='left'] .tax-stamp { left: 0; transform: rotate(-6deg); }
+  .seat[data-edge='right'] .tax-stamp { left: auto; right: 0; transform: rotate(-6deg); }
+  @keyframes stamp { from { opacity: 0; scale: 3; } }
+  .winner-banner { position: relative; z-index: 9; }
+}

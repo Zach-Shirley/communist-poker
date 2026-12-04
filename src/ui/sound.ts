@@ -78,5 +78,9 @@ export const sfx = {
     tone(311, 0.34, 0.09, 'square', 0.29);
     setTimeout(() => { sfx.chips(); sfx.chips(); }, 1100);
   },
+  /** The hat changes heads: a little coronation. */
+  hat: () => { tone(988, 0.08, 0.06, 'triangle'); tone(1319, 0.14, 0.06, 'triangle', 0.07); },
+  /** Someone shoves. */
+  allin: () => { noise(0.35, 700, 0.35, 0.7); tone(160, 0.4, 0.15, 'sawtooth'); tone(240, 0.3, 0.08, 'sawtooth', 0.12); },
   turn: () => tone(880, 0.12, 0.08, 'sine'),
 };
