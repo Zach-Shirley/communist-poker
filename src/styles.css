@@ -483,7 +483,7 @@ h1 { font-weight: 700; }
 }
 
 /* Communist Poker: NEXT POT stack and the tax animation */
-.next-pot { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; z-index: 2; animation: npBump 0.5s ease 1.3s backwards; }
+.next-pot { position: absolute; left: 72%; top: 52%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; z-index: 2; animation: npBump 0.5s ease 1.3s backwards; }
 .np-label { font-size: 11px; letter-spacing: 0.12em; font-weight: 800; color: #ffd9dc; background: rgba(120, 10, 25, 0.75); border: 1px solid var(--accent); border-radius: 8px; padding: 3px 8px; }
 .np-label b { color: var(--gold); margin-left: 4px; letter-spacing: 0; }
 @keyframes npBump { 0% { transform: translateX(-50%) scale(1.25); filter: drop-shadow(0 0 14px var(--accent)); } 100% { transform: translateX(-50%) scale(1); } }

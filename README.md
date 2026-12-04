@@ -34,7 +34,7 @@ Stack: TypeScript, React, Vite, Vitest. No server, no accounts, play chips only.
 ## Verification
 
 - **106 automated tests** (`npm test`): the 89 starter tests plus `tests/communist.test.ts`: tax math and flooring, tied leaders, leader wins whole / loses / folds-to-leader, split pots (including an odd chip), a side pot only, carry rolling across several hands (including carried chips being taxed), chip conservation, the hat badge and the log line the animation reads.
-- **Browser play-test:** PLAYTEST_PLACEHOLDER
+- **Browser play-test:** a Sonnet agent drove the live site in headless Chromium (2026-12-03): 141 hands over 12 games (2 to 6 seats), table total checked after every hand (always conserved); 59 taxed hands, every one exactly floor(20%) of the hat's gross win, including 22 where the carried NEXT POT was itself taxed; tied hats, a taxed split pot, the carry paid to the next winner, the hat moving, and the stamp, flying chips and log line on every tax. It found the NEXT POT stack covering the board and logo (fixed by moving it beside the pot); a stale status line behind the game-over screen and no resume during hand 1 are known and minor.
 - **Not tested:** real phones and tablets, iOS install, screen readers, real people playing hot-seat.
 
 ## Known limitations

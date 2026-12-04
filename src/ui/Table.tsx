@@ -170,7 +170,7 @@ export function Table({ snap }: { snap: Snapshot }) {
               <ChipStack
                 amount={taxById[tp.id]}
                 className="bet tax-chips"
-                style={{ left: '50%', top: '34%', '--from-x': `${g.x}%`, '--from-y': `${g.y}%` } as CSSProperties}
+                style={{ left: '72%', top: '52%', '--from-x': `${g.x}%`, '--from-y': `${g.y}%` } as CSSProperties}
                 key={`tax-${view!.handNumber}`}
               />
             )}
