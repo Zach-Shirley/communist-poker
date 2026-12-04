@@ -21,6 +21,8 @@ export interface Variant {
   feltLabel: string;
   /** Table size the setup screen allows (engine supports 2 and up). */
   seats: { min: number; max: number };
+  /** Called with the game's settings when a table is created (e.g. to apply a house rule). */
+  configure?(settings: { taxRate?: number }): void;
   bots?: {
     /**
      * Betting decisions. `fallback` is the stock Hold'em bot; call it for the normal

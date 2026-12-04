@@ -122,6 +122,7 @@ export class LocalTable {
     } else {
       this.seatPlayers();
     }
+    this.variant.configure?.(this.settings);
     this.publish();
     if (this.hand && this.status === 'playing') this.schedule(this.delay(650));
   }

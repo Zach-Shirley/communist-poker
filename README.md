@@ -21,6 +21,7 @@ No-Limit Texas Hold'em with one rule change: **the chip leader is taxed.** Whene
 ## The rule
 
 - The player with the most chips at the **start of a hand** wears the hat for that hand. Tied for most chips? Everyone tied wears one.
+- **House rule:** the setup screen lets you pick the tax rate: 10%, 20% (classic, the default), 30% or 50%. Everything below says 20%; read it as your chosen rate.
 - When the hat wins a pot, 20% of what they win from it is taxed (rounded down to whole chips; the leader keeps the remainder).
 - Splits are taxed on the hat's share only. Side pots are taxed only if the hat wins them. If the hat loses or folds, nothing is taxed. If everyone folds to the hat, the tax still applies.
 - Taxed chips become the **NEXT POT**: dead money added to the next hand's pot, winnable by anyone. If the hat wins that pot, the carried chips count too and get taxed again.

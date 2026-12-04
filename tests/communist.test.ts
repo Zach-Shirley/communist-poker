@@ -173,3 +173,15 @@ describe('hat and log', () => {
     expect(taxesFromView(viewFor(s, 'p0'))).toEqual([{ id: 'p0', name: 'P0', amount: 40 }]);
   });
 });
+
+describe('house-rule tax rate', () => {
+  it('scales the tax and restores the default', async () => {
+    const m = await import('../src/variant/communist');
+    m.setTaxRate(0.5);
+    expect(m.taxOn(101)).toBe(50);
+    m.setTaxRate(0.1);
+    expect(m.taxOn(99)).toBe(9);
+    m.setTaxRate(undefined);
+    expect(m.taxOn(100)).toBe(20);
+  });
+});

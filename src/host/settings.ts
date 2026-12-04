@@ -15,6 +15,8 @@ export interface GameSettings {
   /** Raise the blinds every `handsPerLevel` hands. */
   blindsUp: boolean;
   handsPerLevel: number;
+  /** Communist Poker house rule: share of the leader's win that is taxed (default 0.2). */
+  taxRate?: number;
 }
 
 export interface Preferences {

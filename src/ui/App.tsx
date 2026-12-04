@@ -142,6 +142,7 @@ function GameOver({ snap, onAgain, onMenu }: { snap: Snapshot; onAgain: () => vo
   const humans = snap.players.filter((p) => p.isHuman);
   const winner = snap.players.find((p) => p.id === snap.winnerId);
   const solo = humans.length === 1 ? humans[0] : null;
+  const unclaimed = winner ? (snap.history[snap.history.length - 1]?.carryOut ?? 0) : 0;
   let title = winner ? `${winner.name} wins the table` : 'Game over';
   if (solo && winner?.id === solo.id) title = 'You win the table!';
   else if (solo && solo.busted) title = `You finished ${ordinal(solo.finish ?? snap.players.length)}`;
@@ -155,6 +156,7 @@ function GameOver({ snap, onAgain, onMenu }: { snap: Snapshot; onAgain: () => vo
             <li key={p.id}><span>{p.finish ? ordinal(p.finish) : '—'}</span><b>{p.name}</b><span>{p.busted ? 'out' : chips(p.stack)}</span></li>
           ))}
         </ol>
+        {unclaimed > 0 && <p className="gameover-note">The last NEXT POT ({chips(unclaimed)}) went to the winner, so nobody was left to chase it.</p>}
         <div className="modal-foot">
           <button className="btn ghost" onClick={onMenu}>Menu</button>
           <button className="btn primary" onClick={onAgain}>Play again</button>

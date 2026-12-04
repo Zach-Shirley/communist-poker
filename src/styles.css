@@ -620,3 +620,5 @@ h1 { font-weight: 700; }
 .tax-stamp { top: -70px; }
 .next-pot { z-index: 8; }
 @media (max-width: 620px) { .tax-stamp { top: -44px; } }
+
+.gameover-note{margin:10px 0 0;font-size:13px;opacity:.75;text-align:center}

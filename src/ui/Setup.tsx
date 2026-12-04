@@ -3,6 +3,7 @@ import type { Difficulty } from '../bots/bot';
 import { savedSession } from '../host/table';
 import { botName, defaultSeats, type GameSettings, type SeatSetup } from '../host/settings';
 import { VARIANT } from '../variant';
+import { TAX_RATES, setTaxRate } from '../variant/communist';
 import { NumberField } from './NumberField';
 
 const LEVELS: { id: Difficulty; label: string }[] = [
@@ -92,6 +93,15 @@ export function Setup({ initial, onStart, onResume }: {
               )}
             </div>
           ))}
+        </div>
+
+        <div className="seat-count">
+          <span>Tax on the hat</span>
+          <div className="seg">
+            {TAX_RATES.map((r) => (
+              <button key={r} className={(s.taxRate ?? 0.2) === r ? 'on' : ''} onClick={() => { setTaxRate(r); setS({ ...s, taxRate: r }); }}>{Math.round(r * 100)}%{r === 0.2 ? ' · classic' : ''}</button>
+            ))}
+          </div>
         </div>
 
         <div className="form-grid">

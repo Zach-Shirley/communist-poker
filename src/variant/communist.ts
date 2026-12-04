@@ -2,9 +2,17 @@ import { STANDARD_RULES } from '../engine/rules';
 import type { TableView } from '../engine/view';
 import type { Variant } from './types';
 
-export const TAX_RATE = 0.2;
+export const DEFAULT_TAX_RATE = 0.2;
+export const TAX_RATES = [0.1, 0.2, 0.3, 0.5] as const;
+export let TAX_RATE = DEFAULT_TAX_RATE;
 
-/** Tax on one share: 20%, floored to whole chips. The leader keeps the remainder. */
+/** House rule: the tax rate for this game (set when a table is created). */
+export function setTaxRate(rate: number | undefined) {
+  TAX_RATE = rate && rate > 0 && rate < 1 ? rate : DEFAULT_TAX_RATE;
+}
+export const pct = () => `${Math.round(TAX_RATE * 100)}%`;
+
+/** Tax on one share: the rate (20% by default), floored to whole chips. The leader keeps the remainder. */
 export function taxOn(share: number): number {
   return Math.floor(share * TAX_RATE);
 }
@@ -68,15 +76,16 @@ export const communistPoker: Variant = {
     },
   },
   name: 'Communist Poker',
-  tagline: 'The chip leader pays 20% of every pot they win. The next hand takes it.',
-  howToPlay: [
+  configure(settings) { setTaxRate(settings.taxRate); },
+  get tagline() { return `The chip leader pays ${pct()} of every pot they win. The next hand takes it.`; },
+  get howToPlay() { return [
     "Plain No-Limit Hold'em, plus one change.",
     'The player with the most chips at the start of a hand wears the top hat 🎩.',
-    'When the hat wins a pot, 20% of their winnings (rounded down) is taxed into the NEXT POT.',
+    `When the hat wins a pot, ${pct()} of their winnings (rounded down) is taxed into the NEXT POT.`,
     'The NEXT POT is dead money added to the next hand. Whoever wins that hand takes it.',
     'Tied for most chips? Everyone tied wears a hat and gets taxed. Splits and side pots are taxed on the hat’s share only.',
     'The tax can be taxed: if the hat wins a pot that includes the NEXT POT, the whole thing counts.',
-  ],
+  ]; },
   feltLabel: 'COMMUNIST POKER',
   seats: { min: 2, max: 6 },
   bots: {
@@ -102,7 +111,7 @@ export const communistPoker: Variant = {
   ui: {
     seatBadge(view, playerId) {
       const starts = startStacksFromView(view);
-      return leadersOf(starts).has(playerId) && view.players.length > 1 ? { icon: '🎩', title: 'Chip leader: taxed 20% on wins' } : null;
+      return leadersOf(starts).has(playerId) && view.players.length > 1 ? { icon: '🎩', title: `Chip leader: taxed ${pct()} on wins` } : null;
     },
   },
 };
