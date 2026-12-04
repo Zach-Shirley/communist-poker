@@ -53,7 +53,8 @@ export function Table({ snap }: { snap: Snapshot }) {
   const decision = view?.decision ?? null;
   const taxes = complete && view ? taxesFromView(view) : [];
   const taxById: Record<string, number> = Object.fromEntries(taxes.map((t) => [t.id, t.amount]));
-  const nextPot = complete ? view?.carryOut ?? 0 : view?.carryIn ?? snap.carry;
+  // During a hand the carried chips are already in the pot ("incl. N carried"); show the stack only between hands.
+  const nextPot = complete ? view?.carryOut ?? 0 : view ? 0 : snap.carry;
   const potShown = complete ? results.reduce((a, r) => a + r.amount, 0) : view?.pot ?? snap.carry;
 
   return (

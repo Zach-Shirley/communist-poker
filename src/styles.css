@@ -615,3 +615,8 @@ h1 { font-weight: 700; }
 @media (max-width: 620px) { .stat-tiles { grid-template-columns: repeat(2, 1fr); } .tb-actions .icon-btn[aria-label="How to play"] { padding: 7px 12px; } }
 .tut-dots button { width: 28px; height: 28px; padding: 10px; background-clip: content-box; box-sizing: border-box; }
 @media (pointer: coarse) { .tut-dots button { width: 40px; height: 40px; padding: 15px; } }
+
+/* Final polish: keep the tax stamp clear of the winner's stack, and the NEXT POT pill above flying chips */
+.tax-stamp { top: -70px; }
+.next-pot { z-index: 8; }
+@media (max-width: 620px) { .tax-stamp { top: -44px; } }
