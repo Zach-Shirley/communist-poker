@@ -1,0 +1,63 @@
+# Communist Poker
+
+No-Limit Texas Hold'em with one rule change: **the chip leader is taxed.** Whenever the player with the most chips wins a pot, 20% of their winnings is taken into a **NEXT POT** stack, and whoever wins the next hand collects it. The leader wears a top hat 🎩 so everyone knows who to chase. Play against bots or with friends on one screen.
+
+**Play:** https://communist-poker.vercel.app
+
+**Status:** Playable and tested (December 2026). Installs as an app and plays offline. Desktop browser is the target; phones work but aren't polished.
+
+## The rule
+
+- The player with the most chips at the **start of a hand** wears the hat for that hand. Tied for most chips? Everyone tied wears one.
+- When the hat wins a pot, 20% of what they win from it is taxed (rounded down to whole chips; the leader keeps the remainder).
+- Splits are taxed on the hat's share only. Side pots are taxed only if the hat wins them. If the hat loses or folds, nothing is taxed. If everyone folds to the hat, the tax still applies.
+- Taxed chips become the **NEXT POT**: dead money added to the next hand's pot, winnable by anyone. If the hat wins that pot, the carried chips count too and get taxed again.
+- Chips are never created or destroyed; the engine checks it after every hand.
+
+When the tax lands, a stamp slams down on the leader, the taxed chips fly to the NEXT POT stack in the middle of the table, and the log says who paid.
+
+## Features
+
+Everything from the shared Foundry poker starter: full No-Limit Hold'em (blinds, side pots, uncalled-bet refunds, split pots), 2 to 6 seats, bots at three levels with six play styles, hot-seat pass screens, optional rising blinds, winning-hand highlights, hand log and Rules tab, installable offline PWA, keyboard controls (F fold, C/Space check/call, R/Enter raise, A all-in, N next hand).
+
+## Run it locally
+
+```powershell
+npm ci
+npm run dev        # http://127.0.0.1:5390
+npm test
+npm run build
+```
+
+Stack: TypeScript, React, Vite, Vitest. No server, no accounts, play chips only. The variant lives in `src/variant/communist.ts` (the payout hook), with the tax animation in `src/ui/Table.tsx`.
+
+## Verification
+
+- **106 automated tests** (`npm test`): the 89 starter tests plus `tests/communist.test.ts`: tax math and flooring, tied leaders, leader wins whole / loses / folds-to-leader, split pots (including an odd chip), a side pot only, carry rolling across several hands (including carried chips being taxed), chip conservation, the hat badge and the log line the animation reads.
+- **Browser play-test:** PLAYTEST_PLACEHOLDER
+- **Not tested:** real phones and tablets, iOS install, screen readers, real people playing hot-seat.
+
+## Known limitations
+
+- No online multiplayer. Hot-seat only.
+- Bots are the stock Hold'em bots. They don't yet play tighter as the leader or looser as a short stack.
+- The leader is set at hand start, so a player who takes the lead mid-hand isn't taxed until the next one.
+- Desktop first: the layout is cramped on a phone.
+
+## Story
+
+Zach builds small games under Foundry. This one is a poker variant from a short video: "Communist poker", where the rich leader can't run away because 20% of their wins is redistributed through the next pot. It is copied from Foundry's poker starter.
+
+## AI assistance and Zach's role
+
+Built with heavy AI assistance: Claude (Anthropic) wrote the code, tests and docs in Claude Code sessions, and AI agents play-tested it in a browser. Zach chose the variant and its rules and set the requirements (publication standard, hat and tax animation, tests).
+
+## Attribution
+
+- Rules from a short "Communist poker" video by Bink Poker Games.
+- Fonts: [Inter](https://rsms.me/inter/) and [Unbounded](https://github.com/googlefonts/unbounded), SIL Open Font License 1.1, bundled via Fontsource.
+- Card faces, chips, icon and sounds are drawn or synthesized in code; no third-party art or audio.
+
+## License
+
+No license. All rights reserved; source is public to read.
