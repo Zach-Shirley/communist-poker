@@ -622,3 +622,6 @@ h1 { font-weight: 700; }
 @media (max-width: 620px) { .tax-stamp { top: -44px; } }
 
 .gameover-note{margin:10px 0 0;font-size:13px;opacity:.75;text-align:center}
+
+.hat-pill{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;white-space:nowrap}
+.tax-hint{margin:6px 0 0;font-size:12px;opacity:.75;text-align:center}

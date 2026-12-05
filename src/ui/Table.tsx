@@ -6,7 +6,7 @@ import { VARIANT } from '../variant';
 import { Card } from './Card';
 import { ChipStack } from './Chips';
 import { chips, seatLabels } from './format';
-import { pct, taxesFromView } from '../variant/communist';
+import { pct, rateFor, startStacksFromView, taxesFromView } from '../variant/communist';
 
 const ranking = VARIANT.rules.ranking;
 
@@ -154,7 +154,7 @@ export function Table({ snap }: { snap: Snapshot }) {
                 <div className="pstyle">{tp.isHuman ? 'Human' : `${tp.level} bot`}</div>
                 {deciding && <div className={`bubble ${locked ? 'b-locked' : 'b-deciding'}`}>{locked ? (decision!.visible[tp.id] ? decision!.visible[tp.id] : 'Locked') : 'Choosing…'}</div>}
                 {!deciding && labels[tp.id] && !complete && <div className={`bubble b-${labels[tp.id].toLowerCase().replace(/\W/g, '')}`}>{labels[tp.id]}</div>}
-                {taxById[tp.id] > 0 && <div className="tax-stamp">{pct()} TAX −{chips(taxById[tp.id])}</div>}
+                {taxById[tp.id] > 0 && <div className="tax-stamp">{pct(rateFor(startStacksFromView(view!)))} TAX −{chips(taxById[tp.id])}</div>}
                 {won && <div className="win-amt">+{chips(winnings[tp.id] ?? 0)}</div>}
                 {showHighlight && best && <div className="hand-name">{best.short}</div>}
                 {isViewer && !complete && best && !p?.folded && <div className="hand-name live">{best.short}</div>}

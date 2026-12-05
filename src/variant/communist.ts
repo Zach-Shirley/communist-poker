@@ -5,16 +5,30 @@ import type { Variant } from './types';
 export const DEFAULT_TAX_RATE = 0.2;
 export const TAX_RATES = [0.1, 0.2, 0.3, 0.5] as const;
 export let TAX_RATE = DEFAULT_TAX_RATE;
+/** Wealth-tax mode: the rate climbs with how far ahead the leader is. */
+export let PROGRESSIVE = false;
 
-/** House rule: the tax rate for this game (set when a table is created). */
+/** House rule: the tax rate for this game (set when a table is created). 0 means the progressive wealth tax. */
 export function setTaxRate(rate: number | undefined) {
+  PROGRESSIVE = rate === 0;
   TAX_RATE = rate && rate > 0 && rate < 1 ? rate : DEFAULT_TAX_RATE;
 }
-export const pct = () => `${Math.round(TAX_RATE * 100)}%`;
+
+/** Wealth tax tiers by the leader's stack over the runner-up's: under 1.25x 10%, under 2x 20%, under 3x 35%, else 50%. */
+export function progressiveRate(stacks: Record<string, number>): number {
+  const sorted = Object.values(stacks).sort((a, b) => b - a);
+  if (sorted.length < 2 || sorted[1] <= 0) return 0.5;
+  const ratio = sorted[0] / sorted[1];
+  return ratio < 1.25 ? 0.1 : ratio < 2 ? 0.2 : ratio < 3 ? 0.35 : 0.5;
+}
+
+/** The rate for a hand that started with these stacks. */
+export const rateFor = (stacks: Record<string, number>) => (PROGRESSIVE ? progressiveRate(stacks) : TAX_RATE);
+export const pct = (rate?: number) => (rate === undefined && PROGRESSIVE ? '10-50%' : `${Math.round((rate ?? TAX_RATE) * 100)}%`);
 
 /** Tax on one share: the rate (20% by default), floored to whole chips. The leader keeps the remainder. */
-export function taxOn(share: number): number {
-  return Math.floor(share * TAX_RATE);
+export function taxOn(share: number, rate: number = TAX_RATE): number {
+  return Math.floor(share * rate);
 }
 
 /** Everyone tied for the most chips (at hand start) is a leader. */
@@ -55,13 +69,14 @@ export const communistPoker: Variant = {
     id: 'communist-poker',
     adjustPayouts({ state, results }) {
       const leaders = leadersOf(state.startStacks);
+      const rate = rateFor(state.startStacks);
       let carry = 0;
       const notes: string[] = [];
       const taxed: Record<string, number> = {};
       for (const r of results) {
         for (const id of Object.keys(r.shares)) {
           if (!leaders.has(id)) continue;
-          const tax = taxOn(r.shares[id]);
+          const tax = taxOn(r.shares[id], rate);
           if (tax <= 0) continue;
           r.shares[id] -= tax;
           carry += tax;
@@ -81,7 +96,9 @@ export const communistPoker: Variant = {
   get howToPlay() { return [
     "Plain No-Limit Hold'em, plus one change.",
     'The player with the most chips at the start of a hand wears the top hat 🎩.',
-    `When the hat wins a pot, ${pct()} of their winnings (rounded down) is taxed into the NEXT POT.`,
+    PROGRESSIVE
+      ? 'WEALTH TAX: the further ahead the hat is, the more it pays. Lead under 1.25x the runner-up: 10%. Under 2x: 20%. Under 3x: 35%. Beyond that: 50%. Rounded down.'
+      : `When the hat wins a pot, ${pct()} of their winnings (rounded down) is taxed into the NEXT POT.`,
     'The NEXT POT is dead money added to the next hand. Whoever wins that hand takes it.',
     'Tied for most chips? Everyone tied wears a hat and gets taxed. Splits and side pots are taxed on the hat’s share only.',
     'The tax can be taxed: if the hat wins a pot that includes the NEXT POT, the whole thing counts.',
@@ -103,7 +120,7 @@ export const communistPoker: Variant = {
       const bonus = carry > 0 ? Math.min(2, carry / (ctx.view.config.bigBlind * 8)) : 0;
       return fallback({
         ...ctx,
-        winShare: isLeader ? 1 - TAX_RATE : 1,
+        winShare: isLeader ? 1 - rateFor(starts) : 1,
         looseness: (shortStack ? 1 : 0) + (isLeader ? 0 : bonus),
       });
     },
@@ -111,7 +128,7 @@ export const communistPoker: Variant = {
   ui: {
     seatBadge(view, playerId) {
       const starts = startStacksFromView(view);
-      return leadersOf(starts).has(playerId) && view.players.length > 1 ? { icon: '🎩', title: `Chip leader: taxed ${pct()} on wins` } : null;
+      return leadersOf(starts).has(playerId) && view.players.length > 1 ? { icon: '🎩', title: `Chip leader: taxed ${pct(rateFor(starts))} on wins` } : null;
     },
   },
 };

@@ -185,3 +185,19 @@ describe('house-rule tax rate', () => {
     expect(m.taxOn(100)).toBe(20);
   });
 });
+
+describe('wealth tax tiers', () => {
+  it('climbs with the lead and applies in a hand', async () => {
+    const m = await import('../src/variant/communist');
+    expect(m.progressiveRate({ a: 1000, b: 1000 })).toBe(0.1);
+    expect(m.progressiveRate({ a: 1300, b: 1000 })).toBe(0.2);
+    expect(m.progressiveRate({ a: 2000, b: 1000, c: 500 })).toBe(0.35);
+    expect(m.progressiveRate({ a: 3000, b: 1000 })).toBe(0.5);
+    expect(m.progressiveRate({ a: 3000, b: 0 })).toBe(0.5);
+    m.setTaxRate(0);
+    expect(m.rateFor({ a: 3000, b: 1000 })).toBe(0.5);
+    expect(m.pct()).toBe('10-50%');
+    m.setTaxRate(undefined);
+    expect(m.rateFor({ a: 3000, b: 1000 })).toBe(0.2);
+  });
+});

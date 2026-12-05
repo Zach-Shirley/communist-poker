@@ -11,7 +11,7 @@ import { SidePanel } from './SidePanel';
 import { setSoundEnabled, sfx } from './sound';
 import { Table, ordinal } from './Table';
 import { Tutorial } from './Tutorial';
-import { leadersOf, startStacksFromView } from '../variant/communist';
+import { leadersOf, pct, rateFor, startStacksFromView } from '../variant/communist';
 
 export function App() {
   const [table, setTable] = useState<LocalTable | null>(null);
@@ -64,6 +64,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
           <span>Hand <b>#{view?.handNumber ?? 0}</b></span>
           <span>Blinds <b>{snap.blinds.sb}/{snap.blinds.bb}</b></span>
           {snap.settings.blindsUp && <span>Up in <b>{snap.handsUntilLevel}</b></span>}
+          {view && view.players.length > 1 && <span className="hat-pill">🎩 tax <b>{pct(rateFor(startStacksFromView(view)))}</b></span>}
           {snap.carry > 0 && <span className="carry-pill">Next pot <b>{chips(snap.carry)}</b></span>}
         </div>
         <div className="tb-actions">

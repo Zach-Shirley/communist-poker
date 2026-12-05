@@ -98,11 +98,14 @@ export function Setup({ initial, onStart, onResume }: {
         <div className="seat-count">
           <span>Tax on the hat</span>
           <div className="seg">
+            <button className={s.taxRate === 0 ? 'on' : ''} title="The further ahead the hat is, the more it pays" onClick={() => { setTaxRate(0); setS({ ...s, taxRate: 0 }); }}>Wealth tax</button>
             {TAX_RATES.map((r) => (
               <button key={r} className={(s.taxRate ?? 0.2) === r ? 'on' : ''} onClick={() => { setTaxRate(r); setS({ ...s, taxRate: r }); }}>{Math.round(r * 100)}%{r === 0.2 ? ' · classic' : ''}</button>
             ))}
           </div>
         </div>
+
+        {s.taxRate === 0 && <p className="tax-hint">Wealth tax: the hat pays 10% when barely ahead, 20% when 1.25x the runner-up, 35% at 2x, 50% at 3x or more.</p>}
 
         <div className="form-grid">
           <label>Starting stack

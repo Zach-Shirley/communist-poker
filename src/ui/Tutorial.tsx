@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { TAX_RATE, pct } from '../variant/communist';
+import { PROGRESSIVE, TAX_RATE, pct } from '../variant/communist';
 
 const steps = (): { icon: string; title: string; body: string; demo?: string[] }[] => [
   { icon: '🎩', title: 'Find the top hat', body: "This is Hold'em with one twist. Whoever starts a hand with the most chips wears the hat. It sits on their seat, and it moves when the lead changes." },
-  { icon: '🧾', title: 'The leader gets taxed', body: `When the hat wins a pot, ${pct()} of the winnings is taken (rounded down). Lose the pot or fold, and nothing is taxed.`, demo: ['Pot 200', `→ hat keeps ${200 - Math.floor(200 * TAX_RATE)}`, `→ ${Math.floor(200 * TAX_RATE)} taxed`] },
+  { icon: '🧾', title: 'The leader gets taxed', body: `When the hat wins a pot, ${PROGRESSIVE ? 'a share of' : pct() + ' of'} the winnings is taken (rounded down${PROGRESSIVE ? ': 10% when barely ahead, up to 50% when far ahead' : ''}). Lose the pot or fold, and nothing is taxed.`, demo: ['Pot 200', `→ hat keeps ${200 - Math.floor(200 * (PROGRESSIVE ? 0.2 : TAX_RATE))}`, `→ ${Math.floor(200 * (PROGRESSIVE ? 0.2 : TAX_RATE))} taxed`] },
   { icon: '💰', title: 'It all goes to the NEXT POT', body: "Taxed chips pile up in the NEXT POT. It joins the next hand as free money, and anyone can win it. If the hat wins that one too, the carried chips are taxed again." },
-  { icon: '🎯', title: 'Play your side', body: `Short on chips? The NEXT POT is your way back, so play a little looser. Leading? Pick spots carefully: every pot you win costs you ${pct()}. Keys: F fold · C check/call · R raise · A all-in.` },
+  { icon: '🎯', title: 'Play your side', body: `Short on chips? The NEXT POT is your way back, so play a little looser. Leading? Pick spots carefully: every pot you win costs you ${PROGRESSIVE ? 'a lot' : pct()}. Keys: F fold · C check/call · R raise · A all-in.` },
 ];
 
 export function Tutorial({ onClose }: { onClose: () => void }) {
