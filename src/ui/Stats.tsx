@@ -1,4 +1,5 @@
 import type { HandRecord, Snapshot } from '../host/table';
+import { FeatList } from './FeatPanel';
 import { chips } from './format';
 
 const TAX = /^(.+) \(chip leader\) taxed (\d+)/;
@@ -47,7 +48,7 @@ export function Stats({ snap }: { snap: Snapshot }) {
   const names = snap.players.map((p) => ({ id: p.id, name: p.name }));
   const label = (id: string) => (solo && snap.players.find((p) => p.id === id)?.isHuman ? 'You' : names.find((n) => n.id === id)?.name ?? id);
   const { rows, totalTax, biggestPot, carried } = computeStats(snap.history, names);
-  if (snap.history.length === 0) return <div className="muted">Stats and history fill in as hands finish.</div>;
+  if (snap.history.length === 0) return <div className="stats"><div className="muted">Stats and history fill in as hands finish.</div><FeatList snap={snap} /></div>;
   return (
     <div className="stats">
       <div className="stat-tiles">
@@ -64,6 +65,7 @@ export function Stats({ snap }: { snap: Snapshot }) {
           ))}
         </tbody>
       </table>
+      <FeatList snap={snap} />
       <h4 className="stat-h">Recent hands</h4>
       <ol className="hist">
         {snap.history.slice().reverse().slice(0, 30).map((h) => {

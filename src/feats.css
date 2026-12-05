@@ -1,0 +1,7 @@
+.feat-toast { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 40; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; max-width: 92vw; }
+.feat-toast > div { background: #1d2a1f; border: 1px solid #d4a73a; color: #f4e7c0; padding: 8px 14px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.5); animation: feat-in .3s ease-out; text-align: center; }
+.feat-toast b { color: #ffd76a; }
+@keyframes feat-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.feat-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.feat-list li { opacity: .5; font-size: 13px; }
+.feat-list li.got { opacity: 1; }

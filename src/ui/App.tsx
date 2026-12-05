@@ -6,6 +6,7 @@ import { VARIANT } from '../variant';
 import { ActionBar } from './ActionBar';
 import { DecisionPanel, PassScreen } from './Decision';
 import { chips } from './format';
+import { FeatToasts } from './FeatPanel';
 import { Setup } from './Setup';
 import { SidePanel } from './SidePanel';
 import { setSoundEnabled, sfx } from './sound';
@@ -92,6 +93,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
 
       {passName && snap.passTo && <PassScreen name={passName} onReveal={() => table.reveal(snap.passTo!)} />}
       {snap.status === 'game-over' && <GameOver snap={snap} onAgain={() => onRestart(snap.settings)} onMenu={onQuit} />}
+      <FeatToasts snap={snap} />
       {tutorialOpen && <Tutorial onClose={closeTutorial} />}
       {settingsOpen && <SettingsModal prefs={snap.prefs} onChange={(p) => table.setPrefs(p)} onClose={() => setSettingsOpen(false)} />}
     </div>
