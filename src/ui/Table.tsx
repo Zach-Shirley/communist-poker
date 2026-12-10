@@ -6,7 +6,7 @@ import { VARIANT } from '../variant';
 import { Card } from './Card';
 import { ChipStack } from './Chips';
 import { chips, seatLabels } from './format';
-import { pct, rateFor, startStacksFromView, taxesFromView } from '../variant/communist';
+import { pct, rateFor, rateLabel, startStacksFromView, taxesFromView } from '../variant/communist';
 
 const ranking = VARIANT.rules.ranking;
 
@@ -59,6 +59,12 @@ export function Table({ snap }: { snap: Snapshot }) {
 
   return (
     <div className="table-wrap">
+      {view && view.players.length > 1 && (
+        <div className="felt-info">
+          <span>🎩 tax <b>{rateLabel(startStacksFromView(view))}</b></span>
+          <span>Blinds <b>{snap.blinds.sb}/{snap.blinds.bb}</b></span>
+        </div>
+      )}
       <div className="rail">
         <div className="felt">
           {taxes.length > 0 && <div className="tax-flash" key={`tf-${view!.handNumber}`} />}

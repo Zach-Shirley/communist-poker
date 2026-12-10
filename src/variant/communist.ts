@@ -26,6 +26,14 @@ export function progressiveRate(stacks: Record<string, number>): number {
 export const rateFor = (stacks: Record<string, number>) => (PROGRESSIVE ? progressiveRate(stacks) : TAX_RATE);
 export const pct = (rate?: number) => (rate === undefined && PROGRESSIVE ? '10-50%' : `${Math.round((rate ?? TAX_RATE) * 100)}%`);
 
+/** The hat's rate this hand, plus why when it moves: "20% · 1.40x lead". */
+export function rateLabel(stacks: Record<string, number>): string {
+  const rate = pct(rateFor(stacks));
+  const [top, second] = Object.values(stacks).sort((a, b) => b - a);
+  if (!PROGRESSIVE || !(second > 0)) return rate;
+  return `${rate} · ${(Math.floor((top / second) * 100) / 100).toFixed(2)}x lead`;
+}
+
 /** Tax on one share: the rate (20% by default), floored to whole chips. The leader keeps the remainder. */
 export function taxOn(share: number, rate: number = TAX_RATE): number {
   return Math.floor(share * rate);

@@ -201,3 +201,16 @@ describe('wealth tax tiers', () => {
     expect(m.rateFor({ a: 3000, b: 1000 })).toBe(0.2);
   });
 });
+
+describe('rate label', () => {
+  it('never shows a lead that disagrees with its tier', async () => {
+    const m = await import('../src/variant/communist');
+    m.setTaxRate(0);
+    expect(m.rateLabel({ a: 1249, b: 1000 })).toBe('10% · 1.24x lead');
+    expect(m.rateLabel({ a: 1270, b: 1000 })).toBe('20% · 1.27x lead');
+    expect(m.rateLabel({ a: 1999, b: 1000 })).toBe('20% · 1.99x lead');
+    m.setTaxRate(0.3);
+    expect(m.rateLabel({ a: 1999, b: 1000 })).toBe('30%');
+    m.setTaxRate(undefined);
+  });
+});

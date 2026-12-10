@@ -20,6 +20,8 @@ export function Setup({ initial, onStart, onResume }: {
 }) {
   const [s, setS] = useState<GameSettings>(initial);
   const canResume = !!savedSession();
+  // The title line quotes the tax, so apply the remembered choice before drawing it.
+  setTaxRate(s.taxRate);
   const { min, max } = VARIANT.seats;
 
   const setSeats = (n: number) => {
