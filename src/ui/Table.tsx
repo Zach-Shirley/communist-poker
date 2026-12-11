@@ -6,7 +6,7 @@ import { VARIANT } from '../variant';
 import { Card } from './Card';
 import { ChipStack } from './Chips';
 import { chips, seatLabels } from './format';
-import { pct, rateFor, rateLabel, startStacksFromView, taxesFromView } from '../variant/communist';
+import { leadersOf, pct, rateFor, rateLabel, startStacksFromView, taxesFromView } from '../variant/communist';
 
 const ranking = VARIANT.rules.ranking;
 
@@ -57,8 +57,15 @@ export function Table({ snap }: { snap: Snapshot }) {
   const nextPot = complete ? view?.carryOut ?? 0 : view ? 0 : snap.carry;
   const potShown = complete ? results.reduce((a, r) => a + r.amount, 0) : view?.pot ?? snap.carry;
 
+  const tied = view && view.players.length > 1 ? leadersOf(startStacksFromView(view)).size : 0;
+
   return (
     <div className="table-wrap">
+      {tied > 1 && (
+        <div className="tie-note">
+          {tied === view!.players.length ? 'All tied' : `${tied} tied`} for most chips, so {tied === view!.players.length ? 'everyone' : 'each of them'} wears 🎩 and pays the tax
+        </div>
+      )}
       {view && view.players.length > 1 && (
         <div className="felt-info">
           <span>🎩 tax <b>{rateLabel(startStacksFromView(view))}</b></span>
@@ -202,7 +209,13 @@ function WinnerBanner({ snap, bestByPlayer }: { snap: Snapshot; bestByPlayer: Ma
   const view = snap.view!;
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? id;
   const results = view.results ?? [];
-  const notes = view.events.filter((e) => e.t === 'note').map((e) => (e.t === 'note' ? e.text : ''));
+  const taxes = taxesFromView(view);
+  // The log keeps the full sentence; the table gets a one-line version.
+  const notes = view.events.flatMap((e) => (e.t === 'note' ? [e.text] : []))
+    .map((text) => {
+      const t = taxes.find((x) => text.startsWith(`${x.name} (chip leader) taxed`));
+      return t ? `🎩 ${t.name} taxed ${chips(t.amount)} → next pot` : text;
+    });
   return (
     <div className="winner-banner">
       {results.map((r, k) => {
@@ -229,7 +242,7 @@ function WinnerBanner({ snap, bestByPlayer }: { snap: Snapshot; bestByPlayer: Ma
         );
       })}
       {notes.map((n, k) => <div key={`n${k}`} className="wb-note">{n}</div>)}
-      {view.carryOut > 0 && <div className="wb-note carry">{chips(view.carryOut)} rolls into the next pot</div>}
+      {view.carryOut > 0 && !taxes.length && <div className="wb-note carry">{chips(view.carryOut)} rolls into the next pot</div>}
     </div>
   );
 }

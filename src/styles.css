@@ -649,3 +649,33 @@ h1 { font-weight: 700; }
   .kind-btn, .tabs button, .side-tabs button { min-height: 40px; }
   .tb-actions .icon-btn { min-width: 40px; min-height: 40px; }
 }
+
+/* Says why several seats wear the hat at once (every first hand). */
+.tie-note { position: absolute; top: -8px; left: 0; max-width: 190px; z-index: 3; font-size: 12px; line-height: 1.35; color: var(--muted); pointer-events: none; }
+
+/* Landed winnings fade out so they don't cover the winner's cards or tax stamp. */
+.win-chips { animation: chipsToWinner 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) 0.25s backwards, taxLanded 0.3s ease 1.5s forwards; }
+
+/* Phones: a narrow banner that fits between the side seats, winnings above the cards. */
+@media (max-width: 620px) {
+  .tie-note { top: -36px; left: -18px; max-width: 128px; font-size: 11px; line-height: 1.25; }
+  .winner-banner { max-width: 178px; gap: 4px; text-align: center; }
+  .wb-row { flex-direction: column; gap: 3px; padding: 5px 8px; }
+  .wb-note { padding: 4px 8px; }
+  .seat .win-amt { top: -42px; }
+  .seat.hero .win-amt { top: -60px; }
+}
+
+/* Phones: a left-side dealer button sits outside the table, not over the board. */
+@media (max-width: 620px) { .seat[data-edge='left'] .dealer-btn { right: auto; left: -14px; } }
+
+/* 360px phones: keep the Menu button on screen. */
+@media (max-width: 370px) {
+  .topbar { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .brand { font-size: 12.5px; }
+  .tb-actions { gap: 4px; }
+  .tb-actions .icon-btn { padding-left: 7px; padding-right: 7px; }
+}
+
+/* The `background` shorthand above reset the clip, blowing the active tutorial dot up to its tap area. */
+.tut-dots button.on { background-clip: content-box; }
