@@ -115,7 +115,8 @@ export class LocalTable {
       this.handNumber = saved.handNumber;
       this.carry = saved.carry;
       this.history = Array.isArray(saved.history) ? saved.history : [];
-      if (saved.hand && saved.hand.phase !== 'complete') {
+      // A hand saved as 'complete' still has to be finished: its chips and carry are not paid out yet.
+      if (saved.hand) {
         this.hand = { ...saved.hand, rules: this.variant.rules } as HandState;
         this.status = 'playing';
       }
