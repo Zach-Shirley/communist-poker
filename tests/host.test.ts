@@ -99,11 +99,19 @@ describe('resume', () => {
     vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
     vi.useFakeTimers();
     const t = new LocalTable(settings(['human', 'bot', 'bot']), { prefs: PREFS });
-    t.nextHand();
-    for (let guard = 0; guard < 100 && !t.getSnapshot().view?.legal; guard++) vi.advanceTimersByTime(50);
-    t.act({ type: 'call' });
-    for (let guard = 0; guard < 100 && !t.getSnapshot().view?.legal; guard++) vi.advanceTimersByTime(50);
+    // Play until it is your turn with cards on the board. The cards and bots are random, so a hand can end
+    // before that (everyone folds, for one); then deal another. Big bets are folded, to stay in the game.
+    for (let guard = 0; guard < 5000; guard++) {
+      const s = t.getSnapshot();
+      const la = s.view?.legal;
+      if (la && s.view!.board.length > 0) break;
+      if (la) t.act(la.canCheck ? { type: 'check' } : la.callAmount > 30 ? { type: 'fold' } : { type: 'call' });
+      else if (s.status === 'hand-over') t.nextHand();
+      else vi.advanceTimersByTime(50);
+    }
     const before = t.getSnapshot().view!;
+    expect(before.legal).toBeTruthy(); // the hand really is in progress
+    expect(before.board.length).toBeGreaterThan(0);
     t.destroy();
     const r = new LocalTable(settings(['human', 'bot', 'bot']), { prefs: PREFS, resume: true });
     const after = r.getSnapshot().view!;
